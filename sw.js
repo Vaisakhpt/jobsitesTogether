@@ -1,16 +1,27 @@
-const cacheName="jobsitesTogether-v1";
-self.addEventListener("install",e=>e.waitUntil(self.skipWaiting()));
-self.addEventListener("activate",e=>e.waitUntil(self.clients.claim()));
+const cacheName="jobsitesTogether-v2";
+self.addEventListener("install",e=>e.waitUntil((async()=>{
+  const c=await caches.open(cacheName);
+  await c.addAll(["./","./download/","./mark.png","./icon192.png","./icon512.png","./app.webmanifest","./landscape.svg"]);
+  await self.skipWaiting();
+})()));
+self.addEventListener("activate",e=>e.waitUntil((async()=>{
+  await caches.delete("jobsitesTogether-v1");
+  await self.clients.claim();
+})()));
 self.addEventListener("fetch",e=>{
- if(e.request.method!=="GET"||!e.request.url.startsWith(self.registration.scope))return;
- e.respondWith((async()=>{
-   const cache=await caches.open(cacheName);
-   try{
-     const response=await fetch(e.request);
-     if(response.ok)await cache.put(e.request,response.clone());
-     return response;
-   }catch{
-     return await cache.match(e.request)||Response.error();
-   }
- })());
+  const req=e.request;
+  if(req.method!=="GET"||!req.url.startsWith(self.registration.scope))return;
+  const u=new URL(req.url);
+  u.search="";
+  e.respondWith((async()=>{
+    const cache=await caches.open(cacheName).catch(()=>null);
+    const stored=await cache?.match(u.href);
+    if(stored && u.pathname.includes("/assets/"))return stored;
+    try{
+      const response=await fetch(req);
+      if(response.ok && !response.redirected && !req.url.includes("?"))
+        await cache?.put(u.href,response.clone()).catch(()=>{});
+      return response;
+    }catch{return stored||Response.error()}
+  })());
 });
