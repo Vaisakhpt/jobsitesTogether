@@ -1,11 +1,11 @@
-const cacheName="jobsitesTogether-v2";
+const cacheName="jobsitesTogether-v3-4bc197f28d28";
 self.addEventListener("install",e=>e.waitUntil((async()=>{
   const c=await caches.open(cacheName);
-  await c.addAll(["./","./download/","./mark.png","./icon192.png","./icon512.png","./app.webmanifest","./landscape.svg"]);
+  await c.addAll(["./assets/index-Bvd0CnBc.js","./assets/index-DSv5JD_0.css","./assets/inter-latin-wght-normal-B-_oQOMI.woff2","./","./download/","./mark.png","./icon192.png","./icon512.png","./app.webmanifest","./landscape.svg"]);
   await self.skipWaiting();
 })()));
 self.addEventListener("activate",e=>e.waitUntil((async()=>{
-  await caches.delete("jobsitesTogether-v1");
+  for (const key of await caches.keys()) if(key.startsWith("jobsitesTogether-v") && key!==cacheName) await caches.delete(key);
   await self.clients.claim();
 })()));
 self.addEventListener("fetch",e=>{
@@ -25,3 +25,4 @@ self.addEventListener("fetch",e=>{
     }catch{return stored||Response.error()}
   })());
 });
+
